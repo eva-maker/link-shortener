@@ -93,3 +93,31 @@ def links_page(request):
 def redirect_short(request, code: str):
     link = get_object_or_404(ShortLink, short_code=code)
     return redirect(link.original_url)
+
+
+@login_required
+def edit_link(request, pk):
+    # Шукаємо посилання з таким pk, яке належить саме цьому користувачу.
+    # Якщо його немає або воно чуже, Django поверне сторінку 404.
+    link = get_object_or_404(
+        ShortLink, 
+        pk=pk,
+        user=request.user
+    )
+
+    if request.method == "POST":
+        # Людина натиснула "Save": беремо введені дані (request.POST)
+        # і кажемо формі, ЯКЕ посилання оновлювати (instance=link).
+        form = ShortLinkForm(
+            request.POST, 
+            instance=link
+        )
+        if form.is_valid():
+            form.save() # UPDATE 
+            return redirect("links")
+        # Якщо форма невалідна, йдемо далі вниз і показуємо її з помилками.
+    else:
+        # Людина просто відкрила сторінку: форма заповнена даними з бази.
+        form = ShortLinkForm(instance=link)
+
+    return render(request, "edit_link.html", {"form": form})
