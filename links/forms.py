@@ -42,7 +42,6 @@ class ShortLinkForm(forms.ModelForm):
 
     def clean_short_code(self):
         code = self.cleaned_data["short_code"]
-        if ShortLink.objects.filter(short_code=code).exists():
+        if ShortLink.objects.filter(short_code=code).exclude(pk=self.instance.pk).exists():
             raise forms.ValidationError("This short code is already taken!")
         return code
-
