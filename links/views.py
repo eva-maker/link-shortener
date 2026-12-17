@@ -1,4 +1,5 @@
-from django.contrib.auth import login, authenticate, logout
+from django.contrib.auth import login, authenticate, logout, update_session_auth_hash
+from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 
@@ -8,17 +9,14 @@ from .forms import RegisterForm, UpdateUserForm, ShortLinkForm
 from .models import ShortLink
 
 
-# 1) Головна
 def home(request: HttpRequest) -> HttpResponse:
     return render(request, "home.html")
 
 
-# 1) Сторінка "Про нас"
 def about(request: HttpRequest) -> HttpResponse:
     return render(request, "about.html")
 
 
-# 2) Реєстрація
 def register(request: HttpRequest) -> HttpResponse:
     if request.method == "POST":
         form = RegisterForm(request.POST)
@@ -54,7 +52,6 @@ def user_logout(request: HttpRequest) -> HttpResponse:
     return render(request, "logout.html")
 
 
-# 4) Особистий кабінет + оновлення даних
 @login_required
 def profile(request: HttpRequest) -> HttpResponse:
     if request.method == "POST":
@@ -70,7 +67,6 @@ def profile(request: HttpRequest) -> HttpResponse:
     })
 
 
-# 5–6) Сторінка з посиланнями
 @login_required
 def links_page(request: HttpRequest) -> HttpResponse:
     user_links = ShortLink.objects.filter(user=request.user).order_by("-created_at")
@@ -91,7 +87,6 @@ def links_page(request: HttpRequest) -> HttpResponse:
     })
 
 
-@login_required
 def redirect_short(request: HttpRequest, code: str) -> HttpResponse:
     link = get_object_or_404(ShortLink, short_code=code)
     return redirect(link.original_url)
@@ -124,3 +119,35 @@ def edit_link(request: HttpRequest, pk: int) -> HttpResponse:
 
     return render(request, "edit_link.html", {"form": form})
 
+
+@login_required
+def delete_link(request: HttpRequest, pk: int) -> HttpResponse:
+    link = get_object_or_404(
+        ShortLink, 
+        pk=pk, 
+        user=request.user
+    )
+
+    if request.method == "POST":
+        # Людина натиснула "Yes, delete": видаляємо запис з бази.
+        link.delete()
+        return redirect("links")
+
+    # GET: показуємо сторінку підтвердження.
+    return render(request, "delete_link.html", {"link": link})
+
+
+@login_required
+def change_password(request: HttpRequest) -> HttpResponse:
+    if request.method == "POST":
+        # Спочатку користувач, потім дані з форми.
+        form = PasswordChangeForm(request.user, request.POST)
+        if form.is_valid():
+            user = form.save()                       # зберігає новий пароль (у вигляді хешу)
+            update_session_auth_hash(request, user)  # щоб не викинуло з акаунта
+            return redirect("profile")
+    else:
+        # GET: порожня форма. Їй теж потрібен користувач.
+        form = PasswordChangeForm(request.user)
+
+    return render(request, "change_password.html", {"form": form})
