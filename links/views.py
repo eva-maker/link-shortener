@@ -32,7 +32,8 @@ def register(request: HttpRequest) -> HttpResponse:
 def user_logout(request: HttpRequest) -> HttpResponse:
     if request.method == "POST":
         logout(request)
-    return render(request, "logout.html")
+        return render(request, "logout.html")
+    return redirect("home")
 
 
 @login_required
