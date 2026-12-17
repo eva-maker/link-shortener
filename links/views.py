@@ -2,34 +2,36 @@ from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 
+from django.http import HttpRequest, HttpResponse
+
 from .forms import RegisterForm, UpdateUserForm, ShortLinkForm
 from .models import ShortLink
 
 
 # 1) Головна
-def home(request):
-    return render(request, 'home.html')
+def home(request: HttpRequest) -> HttpResponse:
+    return render(request, "home.html")
 
 
 # 1) Сторінка "Про нас"
-def about(request):
-    return render(request, 'about.html')
+def about(request: HttpRequest) -> HttpResponse:
+    return render(request, "about.html")
 
 
 # 2) Реєстрація
-def register(request):
+def register(request: HttpRequest) -> HttpResponse:
     if request.method == "POST":
         form = RegisterForm(request.POST)
         if form.is_valid():
             user = form.save()
             login(request, user)
-            return redirect('profile')
+            return redirect("profile")
     else:
         form = RegisterForm()
-    return render(request, 'register.html', {'form': form})
+    return render(request, "register.html", {"form": form})
 
 
-def user_login(request):
+def user_login(request: HttpRequest) -> HttpResponse:
     error = None
 
     if request.method == "POST":
@@ -47,31 +49,31 @@ def user_login(request):
     return render(request, "login.html", {"error": error})
 
 
-def user_logout(request):
+def user_logout(request: HttpRequest) -> HttpResponse:
     logout(request)
-    return render(request, 'logout.html')
+    return render(request, "logout.html")
 
 
 # 4) Особистий кабінет + оновлення даних
 @login_required
-def profile(request):
+def profile(request: HttpRequest) -> HttpResponse:
     if request.method == "POST":
         form = UpdateUserForm(request.POST, instance=request.user)
         if form.is_valid():
             form.save()
-            return redirect('profile')
+            return redirect("profile")
     else:
         form = UpdateUserForm(instance=request.user)
 
-    return render(request, 'profile.html', {
-        'form': form,
+    return render(request, "profile.html", {
+        "form": form,
     })
 
 
 # 5–6) Сторінка з посиланнями
 @login_required
-def links_page(request):
-    user_links = ShortLink.objects.filter(user=request.user).order_by('-created_at')
+def links_page(request: HttpRequest) -> HttpResponse:
+    user_links = ShortLink.objects.filter(user=request.user).order_by("-created_at")
 
     if request.method == "POST":
         form = ShortLinkForm(request.POST)
@@ -79,24 +81,24 @@ def links_page(request):
             short_link = form.save(commit=False)
             short_link.user = request.user
             short_link.save()
-            return redirect('links')
+            return redirect("links")
     else:
         form = ShortLinkForm()
 
-    return render(request, 'links.html', {
-        'form': form,
-        'links': user_links,
+    return render(request, "links.html", {
+        "form": form,
+        "links": user_links,
     })
 
 
-# 7) Редірект по короткому коду
-def redirect_short(request, code: str):
+@login_required
+def redirect_short(request: HttpRequest, code: str) -> HttpResponse:
     link = get_object_or_404(ShortLink, short_code=code)
     return redirect(link.original_url)
 
 
 @login_required
-def edit_link(request, pk):
+def edit_link(request: HttpRequest, pk: int) -> HttpResponse:
     # Шукаємо посилання з таким pk, яке належить саме цьому користувачу.
     # Якщо його немає або воно чуже, Django поверне сторінку 404.
     link = get_object_or_404(
@@ -121,3 +123,4 @@ def edit_link(request, pk):
         form = ShortLinkForm(instance=link)
 
     return render(request, "edit_link.html", {"form": form})
+
