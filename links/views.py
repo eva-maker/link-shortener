@@ -29,24 +29,6 @@ def register(request: HttpRequest) -> HttpResponse:
     return render(request, "register.html", {"form": form})
 
 
-def user_login(request: HttpRequest) -> HttpResponse:
-    error = None
-
-    if request.method == "POST":
-        username = request.POST.get("username")
-        password = request.POST.get("password")
-
-        user = authenticate(request, username=username, password=password)
-
-        if user:
-            login(request, user)
-            return redirect("profile")
-        else:
-            error = "Неверное имя пользователя или пароль"
-
-    return render(request, "login.html", {"error": error})
-
-
 def user_logout(request: HttpRequest) -> HttpResponse:
     logout(request)
     return render(request, "logout.html")
