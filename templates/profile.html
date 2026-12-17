@@ -7,9 +7,10 @@
         <p>@{{ request.user.username }}</p>
         <p>Email: {{ request.user.email }}</p>
 
-        <a href="{% url 'logout' %}" class="btn-main btn-logout">
-            Log Out
-        </a>
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-main btn-logout">Log Out</button>
+        </form>
         <a href="{% url 'change_password' %}">Change Password</a>
     </div>
 
