@@ -1,4 +1,4 @@
-from django.contrib.auth import login, authenticate, logout, update_session_auth_hash
+from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
@@ -30,7 +30,8 @@ def register(request: HttpRequest) -> HttpResponse:
 
 
 def user_logout(request: HttpRequest) -> HttpResponse:
-    logout(request)
+    if request.method == "POST":
+        logout(request)
     return render(request, "logout.html")
 
 
@@ -51,7 +52,9 @@ def profile(request: HttpRequest) -> HttpResponse:
 
 @login_required
 def links_page(request: HttpRequest) -> HttpResponse:
-    user_links = ShortLink.objects.filter(user=request.user).order_by("-created_at")
+    user_links = ShortLink.objects.filter(
+        user=request.user
+    ).order_by("-created_at")
 
     if request.method == "POST":
         form = ShortLinkForm(request.POST)
