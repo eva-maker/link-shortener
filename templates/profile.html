@@ -6,12 +6,7 @@
         <h1>User Profile</h1>
         <p>@{{ request.user.username }}</p>
         <p>Email: {{ request.user.email }}</p>
-
-        <form method="post" action="{% url 'logout' %}">
-            {% csrf_token %}
-            <button type="submit" class="btn-main btn-logout">Log Out</button>
-        </form>
-        <a href="{% url 'change_password' %}">Change Password</a>
+        <a href="{% url 'change_password' %}" class="link-btn">Change Password</a>
     </div>
 
     <section class="block">
