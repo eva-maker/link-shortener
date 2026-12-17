@@ -53,3 +53,9 @@ nosetests.xml
 coverage.xml
 *.cover
 *.py,cover
+
+# Environment variables (secrets)
+.env
+
+# Local database
+db.sqlite3
